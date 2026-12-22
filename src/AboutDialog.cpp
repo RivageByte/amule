@@ -24,6 +24,8 @@
 
 #include "AboutDialog.h"
 
+#include "EmbeddedLicenseTexts.h"
+
 #include "config.h" // Needed for VERSION, GITDATE
 
 #include <common/Format.h> // Needed for CFormat
@@ -32,11 +34,13 @@
 #include <wx/bmpbndl.h> // Needed for wxBitmapBundle
 #include <wx/button.h>
 #include <wx/hyperlink.h>
+#include <wx/notebook.h>
 #include <wx/settings.h>
 #include <wx/sizer.h>
 #include <wx/statbmp.h>
 #include <wx/statline.h>
 #include <wx/stattext.h>
+#include <wx/textctrl.h>
 
 namespace
 {
@@ -56,6 +60,38 @@ wxHyperlinkCtrl *MakeLink(wxWindow *parent, const wxString &url)
 	link->SetHoverColour(linkColour);
 	link->SetVisitedColour(linkColour);
 	return link;
+}
+// Display the local build's full notices; no network or installed-doc path is
+// needed. wxTextCtrl keeps the text selectable without interpreting Markdown.
+void ShowLicenses(wxWindow *parent)
+{
+	wxDialog dlg(parent,
+		wxID_ANY,
+		_("Licenses"),
+		wxDefaultPosition,
+		wxDefaultSize,
+		wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
+	wxNotebook *pages = new wxNotebook(&dlg, wxID_ANY);
+	auto addPage = [&](const wxString &name, const unsigned char *data, size_t size) {
+		pages->AddPage(new wxTextCtrl(pages,
+				       wxID_ANY,
+				       wxString::FromUTF8(reinterpret_cast<const char *>(data), size),
+				       wxDefaultPosition,
+				       wxDefaultSize,
+				       wxTE_MULTILINE | wxTE_READONLY),
+			name);
+	};
+	addPage(wxT("aMule"), amule::licenses::amuleLicense, sizeof(amule::licenses::amuleLicense));
+	addPage(_("Third-party licenses"), amule::licenses::thirdParty, sizeof(amule::licenses::thirdParty));
+
+	wxBoxSizer *top = new wxBoxSizer(wxVERTICAL);
+	top->Add(pages, wxSizerFlags(1).Expand().Border(wxALL, 10));
+	top->Add(dlg.CreateButtonSizer(wxOK), wxSizerFlags().Right().Border(wxALL, 10));
+	dlg.SetSizer(top);
+	dlg.SetMinSize(dlg.FromDIP(wxSize(320, 240)));
+	dlg.SetSize(dlg.FromDIP(wxSize(680, 480)));
+	dlg.CentreOnParent();
+	dlg.ShowModal();
 }
 } // namespace
 
@@ -146,7 +182,13 @@ CAboutDlg::CAboutDlg(wxWindow *parent)
 
 	wxBoxSizer *top = new wxBoxSizer(wxVERTICAL);
 	top->Add(topRow, wxSizerFlags(1).Expand());
-	top->Add(CreateButtonSizer(wxOK), wxSizerFlags().Right().Border(wxALL, 10));
+	wxBoxSizer *buttons = new wxBoxSizer(wxHORIZONTAL);
+	wxButton *licenses = new wxButton(this, wxID_ANY, _("Licenses"));
+	licenses->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { ShowLicenses(this); });
+	buttons->Add(licenses, wxSizerFlags().CenterVertical());
+	buttons->AddStretchSpacer();
+	buttons->Add(CreateButtonSizer(wxOK), wxSizerFlags().CenterVertical());
+	top->Add(buttons, wxSizerFlags().Expand().Border(wxALL, 10));
 
 	SetSizerAndFit(top);
 	Centre();

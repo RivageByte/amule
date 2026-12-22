@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Generated from LICENSE.md and docs/THIRDPARTY.md. Do not edit.
+#pragma once
+
+namespace amule::licenses
+{
+inline constexpr unsigned char amuleLicense[] = {
+@AMULE_LICENSE_BYTES@
+};
+inline constexpr unsigned char thirdParty[] = {
+@AMULE_THIRD_PARTY_BYTES@
+};
+} // namespace amule::licenses

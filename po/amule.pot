@@ -19,6 +19,14 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: src/AboutDialog.cpp
+msgid "Licenses"
+msgstr ""
+
+#: src/AboutDialog.cpp
+msgid "Third-party licenses"
+msgstr ""
+
+#: src/AboutDialog.cpp
 msgid "About aMule"
 msgstr ""
 

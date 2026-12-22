@@ -2,6 +2,13 @@
 # 10 s, "slow" 60 s, "integration" 300 s, and "reverify" runs in a step of its own. Label a
 # test next to its add_test, so adding one never touches the workflow.
 
+# The About views must embed the exact packaged license contents, regardless
+# of install layout or line endings in the source checkout.
+add_executable (EmbeddedLicenseTextsTest EmbeddedLicenseTextsTest.cpp)
+target_include_directories (EmbeddedLicenseTextsTest PRIVATE ${CMAKE_BINARY_DIR})
+add_test (NAME EmbeddedLicenseTextsTest COMMAND EmbeddedLicenseTextsTest
+	"${CMAKE_SOURCE_DIR}/LICENSE.md" "${CMAKE_SOURCE_DIR}/docs/THIRDPARTY.md")
+
 # The visible filter summary must follow effective rules, including saved but disabled options.
 add_executable (FilterSelectionSummaryTest FilterSelectionSummaryTest.cpp)
 target_include_directories (FilterSelectionSummaryTest PRIVATE ${CMAKE_SOURCE_DIR}/src)
